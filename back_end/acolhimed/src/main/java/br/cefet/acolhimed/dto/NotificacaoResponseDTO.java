@@ -14,6 +14,19 @@ public class NotificacaoResponseDTO {
     private String mensagem;
     private boolean lida;
     private LocalDateTime dataHora;
+    private String consultaId;
+
+    // Notificacao de chat derivada das mensagens ainda nao lidas (sem duplicar registros).
+    public NotificacaoResponseDTO(String consultaId, long quantidade, LocalDateTime dataHora) {
+        this.id = "chat-" + consultaId;
+        this.consultaId = consultaId;
+        this.tipo = TipoNotificacao.chat;
+        this.titulo = "Nova mensagem";
+        this.mensagem = quantidade == 1 ? "Voce recebeu uma nova mensagem."
+                : "Voce recebeu " + quantidade + " novas mensagens.";
+        this.dataHora = dataHora;
+        this.lida = false;
+    }
 
     public NotificacaoResponseDTO(Notificacao notificacao) {
         this.id = notificacao.getId();

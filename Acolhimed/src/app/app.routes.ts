@@ -28,6 +28,12 @@ export const routes: Routes = [
 
   //Rotas restritas
   {
+    path: 'chat/:id',
+    loadComponent: () => import('./pages/chat/chat.page').then(m => m.ChatPage),
+    canActivate: [tipoUsuarioGuard],
+    data: { tiposPermitidos: ['medico', 'paciente'] }
+  },
+  {
     path: 'inicio',
     loadComponent: () => import('./pages/inicio/inicio.page').then(m => m.InicioPage),
     canActivate: [tipoUsuarioGuard],

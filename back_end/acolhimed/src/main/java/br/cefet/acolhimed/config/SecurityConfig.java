@@ -64,13 +64,17 @@ public class SecurityConfig {
 
 			// Usuários
 			.requestMatchers(HttpMethod.GET, "/usuarios/{id}").hasAnyAuthority("paciente", "medico")
-			.requestMatchers(HttpMethod.GET, "/usuarios/dashBoard").hasAnyAuthority("paciente", "medico")
 
 			// Pacientes
 			.requestMatchers(HttpMethod.PUT, "/pacientes").hasAuthority("paciente")
 
 			// Médicos
 			.requestMatchers(HttpMethod.PUT, "/medicos").hasAuthority("medico")
+
+			// Chat privado da consulta
+            .requestMatchers(HttpMethod.PATCH, "/consultas/*/chat/lidas").hasAnyAuthority("paciente", "medico")
+			.requestMatchers(HttpMethod.GET, "/consultas/*/chat").hasAnyAuthority("paciente", "medico")
+			.requestMatchers(HttpMethod.POST, "/consultas/*/chat").hasAnyAuthority("paciente", "medico")
 
 			// Consultas
 			.requestMatchers(HttpMethod.POST, "/consultas").hasAuthority("paciente")

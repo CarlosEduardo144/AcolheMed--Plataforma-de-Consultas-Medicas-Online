@@ -12,6 +12,7 @@ import br.cefet.acolhimed.entity.Notificacao;
 public interface NotificacaoRepository extends JpaRepository<Notificacao, String> {
 
     List<Notificacao> findByUsuarioId(String usuarioId);
+    long countByUsuarioIdAndLidaFalse(String usuarioId);
 
     @Modifying
     @Query("""

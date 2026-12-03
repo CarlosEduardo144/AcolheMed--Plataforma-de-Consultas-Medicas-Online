@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonContent, IonHeader, IonTitle, IonToolbar, NavController } from '@ionic/angular/standalone';
@@ -6,6 +6,8 @@ import { NotificacaoModel } from 'src/app/model/notificacao-model';
 import { NotificacaoService } from 'src/app/services/notificacao-service';
 import { ToastController } from '@ionic/angular';
 import { TokenModel } from 'src/app/model/token-model';
+import { Subscription, timer, exhaustMap, catchError, EMPTY } from 'rxjs';
+import { ChatAlertasService } from 'src/app/services/chat-alertas-service';
 import { TokenService } from 'src/app/services/token-service';
 
 
@@ -21,7 +23,10 @@ interface GrupoNotificacoesDia {
   standalone: true,
   imports: [IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule]
 })
-export class NotificacoesPage implements OnInit {
+export class NotificacoesPage implements OnDestroy {
+  private atualizacoes = new Subscription();
+  private ativa = false;
+  private marcou = false;
 
   // Vem do serviço/backend — populado em ngOnInit
   notificacoes: NotificacaoModel[] = [];
@@ -31,43 +36,43 @@ export class NotificacoesPage implements OnInit {
   constructor(private navCtrl: NavController,
     private toastController: ToastController,
     private tokenService: TokenService,
-    private notificacaoService: NotificacaoService) {
+    private notificacaoService: NotificacaoService, private alertas: ChatAlertasService) {
     this.token = new TokenModel();
   }
 
-  ngOnInit() {
-    this.token = this.tokenService.extrair();
-    if (!this.token.id) {
-      this.exibirMensagem('Erro ao identificar usuário.');
-      return;
-    }else{
-      this.carregarNotificacoes();
+  ionViewWillEnter() {
+    this.ionViewWillLeave();
+    this.atualizacoes = new Subscription(); this.ativa = true; this.marcou = false;
+    this.carregando = true; this.token = this.tokenService.extrair();
+    if (!this.token.id) { this.carregando = false; return; }
+    const sessao = this.tokenService.sessaoAtual();
+    this.atualizacoes.add(this.tokenService.sessao$.subscribe(atual => {
+      if (atual !== sessao) this.ionViewWillLeave();
+    }));
+    this.atualizacoes.add(timer(0, 3000).pipe(exhaustMap(() => {
+      if (!this.ativa || this.tokenService.sessaoAtual() !== sessao || document.visibilityState !== 'visible') return EMPTY;
+      return this.notificacaoService.listar(this.token.id).pipe(catchError(() => {
+        this.carregando = false; return EMPTY;
+      }));
+    })).subscribe(notificacoes => {
+      if (!this.ativa || this.tokenService.sessaoAtual() !== sessao) return;
+      this.notificacoes = notificacoes; this.carregando = false;
+      if (!this.marcou && notificacoes.some(n => n.tipo !== 'chat' && !n.lida)) {
+        this.marcou = true;
+        this.atualizacoes.add(this.notificacaoService.marcarComoLidas(this.token.id).subscribe({
+          next: () => this.alertas.atualizar(), error: () => { this.marcou = false; }
+        }));
+      }
+    }));
+  }
+
+  ionViewWillLeave() { this.ativa = false; this.atualizacoes.unsubscribe(); this.notificacoes = []; }
+  ngOnDestroy() { this.ionViewWillLeave(); }
+
+  abrirConversa(notificacao: NotificacaoModel) {
+    if (notificacao.tipo === 'chat' && notificacao.consultaId) {
+      this.navCtrl.navigateForward(['/chat', notificacao.consultaId]);
     }
-  }
-
-  private carregarNotificacoes() {
-    this.notificacaoService.listar(this.token.id).subscribe({
-      next: (notificacoes) => {
-        this.notificacoes = notificacoes;
-        this.carregando = false;
-        if (notificacoes.length > 0) {
-          this.marcarComoLidas();
-        }
-      },
-      error: (erro) => {
-        this.exibirMensagem(erro?.error?.message || 'Erro ao tentar carregar notificações');
-      }
-    });
-  }
-
-  private marcarComoLidas() {
-    this.notificacaoService.marcarComoLidas(this.token.id).subscribe({
-      next: () => {
-      },
-      error: (erro) => {
-        this.exibirMensagem(erro?.error?.message || 'Erro ao marcar como lidas');
-      }
-    });
   }
 
   get gruposPorDia(): GrupoNotificacoesDia[] {

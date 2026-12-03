@@ -41,6 +41,9 @@
               <div class="notificacao-card" *ngFor="let notificacao of grupo.notificacoes"
                 [ngSwitch]="notificacao.tipo">
 
+                <div class="notificacao-icone notificacao-icone--lembrete" *ngSwitchCase="'chat'">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#168abd" stroke-width="1.8" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+                </div>
                 <!-- Lembrete -->
                 <div class="notificacao-icone notificacao-icone--lembrete" *ngSwitchCase="'lembrete'">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
@@ -94,6 +97,7 @@
                   </div>
                   <p class="notificacao-mensagem">{{ notificacao.mensagem }}</p>
                   <span class="notificacao-data">{{ horarioFormatado(notificacao) }}</span>
+                  <button type="button" class="abrir-conversa" *ngIf="notificacao.tipo === 'chat' && notificacao.consultaId" (click)="abrirConversa(notificacao)">Abrir conversa</button>
 
                 </div>
 

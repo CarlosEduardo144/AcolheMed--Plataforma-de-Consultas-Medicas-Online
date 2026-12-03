@@ -1,0 +1,34 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button [defaultHref]="destinoVoltar" text="Voltar"></ion-back-button></ion-buttons>
+    <ion-title>{{ interlocutor || 'Chat da consulta' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content [scrollY]="false">
+  <section class="chat-layout">
+    <div class="aviso">Conversa privada entre médico e paciente desta consulta. Não utilize para emergências.</div>
+    <div class="erro" role="alert" *ngIf="erro">{{ erro }}</div>
+    <div #historico class="historico" (scroll)="confirmarLeitura()" role="log" aria-label="Histórico de mensagens" aria-live="polite">
+      <button class="antigas" type="button" *ngIf="maisAntigas" (click)="carregarAntigas()" [disabled]="carregandoAntigas">
+        {{ carregandoAntigas ? 'Carregando…' : 'Ver mensagens anteriores' }}
+      </button>
+      <p class="vazio" *ngIf="carregando">Carregando conversa…</p>
+      <p class="vazio" *ngIf="!carregando && !erro && !mensagens.length">Ainda não há mensagens. Inicie a conversa!</p>
+      @for (m of mensagens; track m.id) {
+        <article class="mensagem" [class.minha]="m.minha">
+          <span class="autor">{{ m.minha ? 'Você' : interlocutor }}</span>
+          <p>{{ m.texto }}</p>
+          <time [attr.datetime]="m.enviadaEm">{{ m.enviadaEm | date:'dd/MM HH:mm' }}
+            <span *ngIf="m.minha" class="recibo" [class.lida]="foiLida(m)" [attr.aria-label]="foiLida(m) ? 'Lida' : 'Enviada'" [title]="foiLida(m) ? 'Lida' : 'Enviada'">{{ foiLida(m) ? '✓✓' : '✓' }}</span>
+          </time>
+        </article>
+      }
+    </div>
+    <div class="erro" role="alert" *ngIf="erroEnvio">{{ erroEnvio }}</div>
+    <div class="aviso" *ngIf="!carregando && !podeEnviar && !erro">Chat somente para leitura.</div>
+    <form class="composer" *ngIf="podeEnviar" (ngSubmit)="enviar()">
+      <textarea name="texto" [(ngModel)]="texto" maxlength="2000" rows="2" [disabled]="enviando" aria-label="Digite sua mensagem" placeholder="Digite uma mensagem…"></textarea>
+      <button type="submit" [disabled]="enviando || !texto.trim()">{{ enviando ? 'Enviando…' : 'Enviar' }}</button>
+    </form>
+  </section>
+</ion-content>

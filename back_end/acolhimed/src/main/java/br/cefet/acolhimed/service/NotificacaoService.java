@@ -2,6 +2,9 @@ package br.cefet.acolhimed.service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.ArrayList;
+import br.cefet.acolhimed.dto.ChatDTO;
+import br.cefet.acolhimed.repository.MensagemChatRepository;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -27,6 +30,9 @@ public class NotificacaoService {
 
     @Autowired
     private NotificacaoRepository notificacaoRepository;
+
+    @Autowired
+    private MensagemChatRepository mensagensChat;
 
     @Autowired
     private MedicoRepository medicoRepository;
@@ -73,10 +79,23 @@ public class NotificacaoService {
             throw new ResourceNotFoundException("Usuário não encontrado. Id: " + usuarioId);
         }
 
-        return notificacaoRepository.findByUsuarioId(usuarioId)
-                .stream()
-                .map(NotificacaoResponseDTO::new)
-                .toList();
+        List<NotificacaoResponseDTO> resultado = new ArrayList<>(notificacaoRepository.findByUsuarioId(usuarioId)
+                .stream().map(NotificacaoResponseDTO::new).toList());
+        for (var p : mensagensChat.pendencias(usuarioId)) {
+            resultado.add(new NotificacaoResponseDTO(p.getConsultaId(), p.getQuantidade(),
+                    LocalDateTime.ofInstant(p.getUltimaEm(), ZoneId.of("America/Sao_Paulo"))));
+        }
+        return resultado;
+    }
+
+    @Transactional(readOnly = true)
+    public ChatDTO.Resumo resumo() {
+        String usuarioId = obterIdUsuarioAutenticado();
+        var pendencias = mensagensChat.pendencias(usuarioId).stream()
+                .map(p -> new ChatDTO.Pendencia(p.getConsultaId(), p.getQuantidade(), p.getUltimaId())).toList();
+        long total = notificacaoRepository.countByUsuarioIdAndLidaFalse(usuarioId)
+                + pendencias.stream().mapToLong(ChatDTO.Pendencia::quantidade).sum();
+        return new ChatDTO.Resumo(pendencias, total);
     }
 
     private String obterIdUsuarioAutenticado(){

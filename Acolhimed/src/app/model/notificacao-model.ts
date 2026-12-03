@@ -1,4 +1,4 @@
-export type TipoNotificacao = 'lembrete' | 'cancelada' | 'receita';
+export type TipoNotificacao = 'lembrete' | 'cancelada' | 'receita' | 'chat';
 
 export class NotificacaoModel {
     id: string;
@@ -7,6 +7,7 @@ export class NotificacaoModel {
     mensagem: string;
     dataHora: Date;
     lida: boolean;
+    consultaId?: string | null;
 
     constructor(){
         this.id = "";

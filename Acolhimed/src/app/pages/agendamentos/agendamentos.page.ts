@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import { ChatAlertasService } from 'src/app/services/chat-alertas-service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonContent, IonHeader, IonTitle, IonToolbar, NavController } from '@ionic/angular/standalone';
@@ -37,10 +38,12 @@ type FiltroStatusAgendamento = 'todas' | StatusConsulta;
   imports: [IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule, RouterModule]
 })
 export class AgendamentosPage implements OnInit {
+  readonly chatAlertas = inject(ChatAlertasService);
 
   StatusConsulta = StatusConsulta; // exposto pro template
   consultas: ConsultaResponseModel[];
   consultasCarregadas = false;
+  usuario: any;
   token: TokenModel;
 
   painelFiltroAberto = false;
@@ -72,19 +75,21 @@ export class AgendamentosPage implements OnInit {
     if (!this.token.id) {
       this.exibirMensagem('Erro ao identificar usuário.');
       return;
-    } else {
-      this.carregarConsultas();
+    }else{
+      this.carregarUsuario();
     }
+    
   }
 
-  ionViewWillEnter() {
+  ionViewWillEnter(){
     this.fecharPopup();
+    this.carregarUsuario();
   }
 
   carregarConsultas() {
     this.consultasCarregadas = false;
 
-    this.consultaService.getConsultas(this.token.id).subscribe({
+    this.consultaService.getConsultas(this.usuario?.id).subscribe({
       next: (consultas) => {
         // dataHora vem como string (ISO) da API — converte pra Date de verdade
         this.consultas = consultas.map(c => ({
@@ -97,6 +102,26 @@ export class AgendamentosPage implements OnInit {
         console.error('Erro ao carregar médico', erro)
         this.consultasCarregadas = true;
         this.exibirMensagem("Erro ao carregar consultas: " + erro.error.message);
+      }
+    });
+  }
+
+  carregarUsuario() {
+    this.usuarioService.buscarPorId(this.token.id).subscribe({
+      next: (usuario) => {
+        this.usuario = usuario;
+
+        if (!this.usuario) {
+          this.navCtrl.navigateBack('/login');
+        }
+
+        this.carregarConsultas();
+
+      },
+      error: (erro) => {
+        console.error(erro);
+        this.consultasCarregadas = true;
+        this.exibirMensagem("Erro ao carregar usuário" + erro.error.message);
       }
     });
   }
@@ -248,9 +273,10 @@ export class AgendamentosPage implements OnInit {
   }
 
   abrirChatPopup() {
-    const consulta = this.consultaSelecionada!;
+    const consulta = this.consultaSelecionada;
+    if (!consulta) return;
     this.fecharPopup();
-    //Chat
+    this.navCtrl.navigateForward(['/chat', consulta.id]);
   }
 
   remarcarConsulta() {

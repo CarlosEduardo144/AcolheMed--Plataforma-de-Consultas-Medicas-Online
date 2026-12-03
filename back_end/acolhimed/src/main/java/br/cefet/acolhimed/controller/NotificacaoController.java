@@ -22,11 +22,17 @@ public class NotificacaoController {
     @Autowired
     private NotificacaoService notificacaoService;
 
+    @GetMapping("/resumo")
+    public ResponseEntity<br.cefet.acolhimed.dto.ChatDTO.Resumo> resumo() {
+        return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore())
+                .body(notificacaoService.resumo());
+    }
+
     @GetMapping("/usuario")
     public ResponseEntity<List<NotificacaoResponseDTO>> listarPorUsuario() {
 
         List<NotificacaoResponseDTO> notificacoes = notificacaoService.listarPorUsuario();
-        return ResponseEntity.ok(notificacoes);
+        return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore()).body(notificacoes);
     }
 
     @PatchMapping("/usuario/lidas")
