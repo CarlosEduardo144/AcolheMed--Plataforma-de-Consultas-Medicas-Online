@@ -14,6 +14,92 @@ $amber: #F5A623;
   --background: rgb(250, 250, 250);
 }
 
+// ---- Skeleton loading: somente dados da lista ----
+.consultas-skeleton-icon,
+.consultas-skeleton-search-line,
+.consultas-skeleton-day,
+.consultas-skeleton-avatar,
+.consultas-skeleton-line,
+.consultas-skeleton-button {
+  background: linear-gradient(100deg, #e7edf3 25%, #f7fafc 40%, #e7edf3 55%);
+  background-size: 300% 100%;
+  animation: consultas-skeleton-shimmer 1.35s ease-in-out infinite;
+}
+
+.consultas-skeleton-icon {
+  position: static;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: block;
+  flex-shrink: 0;
+}
+
+.consultas-skeleton-search-line {
+  display: block;
+  width: 65%;
+  height: 13px;
+  border-radius: 8px;
+}
+
+.consultas-skeleton-day {
+  display: block;
+  width: 142px;
+  height: 17px;
+  border-radius: 9px;
+  margin: 0 0 16px 26px;
+}
+
+.consultas-skeleton-card {
+  min-height: 118px;
+  margin: 0 0 14px 44px;
+  padding: 16px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 40, 70, 0.08);
+  position: relative;
+}
+
+.consultas-skeleton-avatar {
+  display: block;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  margin-bottom: 12px;
+}
+
+.consultas-skeleton-line {
+  display: block;
+  height: 13px;
+  border-radius: 8px;
+}
+
+.consultas-skeleton-name { width: 48%; }
+.consultas-skeleton-meta { width: 34%; margin-top: 8px; }
+
+.consultas-skeleton-button {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: 86px;
+  height: 36px;
+  border-radius: 20px;
+}
+
+.search-box-skeleton {
+  box-shadow: none;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.consultas-content-skeleton {
+  padding: 4px 0 110px;
+}
+
+@keyframes consultas-skeleton-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
 // ---- Hero Banner ----
 .hero-banner {
   position: relative;
