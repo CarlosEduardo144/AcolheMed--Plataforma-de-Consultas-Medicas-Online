@@ -196,9 +196,9 @@
                 <div class="consulta-card">
                   <div class="consulta-topo">
                     <div class="medico-avatar">
-                      <img *ngIf="consulta.medico.foto" [routerLink]="['/medico', consulta.medico.id]"
-                        [src]="consulta.medico.foto" [alt]="consulta.medicoNome" />
-                      <span *ngIf="!consulta.medico.foto">{{ iniciais(consulta.medicoNome) }}</span>
+                      <img *ngIf="consulta.medicoFoto" [routerLink]="['/medico', consulta.medicoId]"
+                        [src]="consulta.medicoFoto" [alt]="consulta.medicoNome" />
+                      <span *ngIf="!consulta.medicoFoto">{{ iniciais(consulta.medicoNome) }}</span>
                     </div>
                     <div class="consulta-info">
                       <span class="medico-nome" style="font-family: 'Nunito', Arial, sans-serif;">{{ consulta.medicoNome
@@ -351,9 +351,9 @@
       <div class="sheet-body">
         <div class="detalhe-medico">
           <div class="medico-avatar medico-avatar--grande">
-            <img *ngIf="consultaSelecionada.medico?.foto" [src]="consultaSelecionada.medico.foto"
+            <img *ngIf="consultaSelecionada.medicoFoto" [src]="consultaSelecionada.medicoFoto"
               [alt]="consultaSelecionada.medicoNome" />
-            <span *ngIf="!consultaSelecionada.medico?.foto">{{ iniciais(consultaSelecionada.medicoNome) }}</span>
+            <span *ngIf="!consultaSelecionada.medicoFoto">{{ iniciais(consultaSelecionada.medicoNome) }}</span>
           </div>
           <div>
             <p class="detalhe-nome" style="font-family: 'Nunito', Arial, sans-serif;">{{ consultaSelecionada.medicoNome

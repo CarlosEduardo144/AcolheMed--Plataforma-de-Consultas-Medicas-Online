@@ -160,16 +160,16 @@
               <div class="avatar-medico-wrap">
                 <div class="avatar-medico">
                   @if (usuario?.tipoUsuario === 'paciente') {
-                  @if (consultaEmAndamento?.medico?.foto) {
-                  <img [src]="consultaEmAndamento.medico.foto" alt="Foto do Médico" />
+                  @if (consultaEmAndamento?.medicoFoto) {
+                  <img [src]="consultaEmAndamento.medicoFoto" alt="Foto do Médico" />
                   } @else {
-                  <span>{{ iniciais(consultaEmAndamento?.medico?.nome) }}</span>
+                  <span>{{ iniciais(consultaEmAndamento?.medicoNome) }}</span>
                   }
                   } @else if (usuario?.tipoUsuario === 'medico') {
-                  @if (consultaEmAndamento?.paciente?.foto) {
-                  <img [src]="consultaEmAndamento.paciente.foto" alt="Foto do Paciente" />
+                  @if (consultaEmAndamento?.pacienteFoto) {
+                  <img [src]="consultaEmAndamento.pacienteFoto" alt="Foto do Paciente" />
                   } @else {
-                  <span>{{ iniciais(consultaEmAndamento?.paciente?.nome) }}</span>
+                  <span>{{ iniciais(consultaEmAndamento?.pacienteNome) }}</span>
                   }
                   }
                 </div>
@@ -178,8 +178,7 @@
               @if(usuario?.tipoUsuario == "paciente"){
               <div class="consulta-info">
                 <span class="medico-nome">Dr. {{consultaEmAndamento.medicoNome}}</span>
-                <span class="medico-especialidade">{{consultaEmAndamento.especialidadeNome}} •
-                  {{consultaEmAndamento.medico.crm}}-{{consultaEmAndamento.medico.ufEmissao}}</span>
+                <span class="medico-especialidade">{{consultaEmAndamento.especialidadeNome}}</span>
                 <span class="consulta-horario-chip">
                   <span class="dot-chip"></span>
                   Hoje, às {{consultaEmAndamento.dataHora | date:'HH:mm'}}
